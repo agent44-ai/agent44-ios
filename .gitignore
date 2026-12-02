@@ -1,0 +1,14 @@
+.DS_Store
+/.build
+/.swiftpm
+/Packages
+*.xcodeproj/project.xcworkspace/xcuserdata
+*.xcodeproj/xcuserdata
+xcuserdata/
+DerivedData/
+Package.resolved
+*.ipa
+*.dSYM.zip
+*.dSYM
+Pods/
+Example/*.xcodeproj

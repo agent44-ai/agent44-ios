@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The core is Foundation only: it builds and its tests run on Linux too.
+  linux:
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift build
+      - run: swift test
+
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Core tests
+        run: swift test
+      # The UI target only compiles for iOS: build it for the simulator.
+      - name: Build the SDK for iOS
+        run: |
+          xcodebuild build \
+            -scheme Agent44 \
+            -destination 'generic/platform=iOS Simulator' \
+            -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO | xcpretty || exit ${PIPESTATUS[0]}
+      - name: Core tests on the iOS simulator
+        run: |
+          xcodebuild test \
+            -scheme Agent44-Package \
+            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            CODE_SIGNING_ALLOWED=NO | xcpretty || exit ${PIPESTATUS[0]}
+      - name: Example app
+        run: |
+          brew install xcodegen
+          cd Example
+          xcodegen
+          xcodebuild build \
+            -project Agent44Example.xcodeproj \
+            -scheme Agent44Example \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO | xcpretty || exit ${PIPESTATUS[0]}
+      - name: CocoaPods lint
+        run: |
+          pod lib lint Agent44Core.podspec --allow-warnings
+          pod lib lint Agent44.podspec --allow-warnings --include-podspecs=Agent44Core.podspec

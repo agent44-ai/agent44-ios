@@ -1,0 +1,39 @@
+# The example app. Generate the Xcode project with XcodeGen (`brew install xcodegen`):
+#   cd Example && xcodegen && open Agent44Example.xcodeproj
+name: Agent44Example
+options:
+  bundleIdPrefix: ai.agent44
+  deploymentTarget:
+    iOS: "15.0"
+packages:
+  Agent44:
+    path: ..
+targets:
+  Agent44Example:
+    type: application
+    platform: iOS
+    sources: [Agent44Example]
+    # Xcode only generates the Info.plist keys it knows (INFOPLIST_KEY_UI…, NS…), so the SDK key
+    # goes in a real Info.plist, merged with the generated one.
+    info:
+      path: Agent44Example/Info.plist
+      properties:
+        A44PublicKey: $(A44_KEY)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+    dependencies:
+      - package: Agent44
+        product: Agent44
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ai.agent44.example
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Attach photos to your messages to support."
+        # Your key from Settings › Apps (a44_pub_…), or pass A44_KEY when building.
+        A44_KEY: ""

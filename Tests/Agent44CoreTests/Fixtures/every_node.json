@@ -1,0 +1,15 @@
+{"type":"doc","content":[
+ {"type":"heading","attrs":{"level":2},"content":[{"type":"text","text":"Getting started"}]},
+ {"type":"paragraph","content":[{"type":"text","text":"Plain, "},{"type":"text","text":"bold","marks":[{"type":"bold"}]},{"type":"text","text":", "},{"type":"text","text":"italic","marks":[{"type":"italic"}]},{"type":"text","text":", "},{"type":"text","text":"under","marks":[{"type":"underline"}]},{"type":"text","text":", "},{"type":"text","text":"strike","marks":[{"type":"strike"}]},{"type":"text","text":", "},{"type":"text","text":"code","marks":[{"type":"code"}]},{"type":"hardBreak"},{"type":"text","text":"Refund policy","marks":[{"type":"link","attrs":{"href":"/help-center/articles/abc123def4-refunds"}}]},{"type":"text","text":" and "},{"type":"text","text":"steps","marks":[{"type":"link","attrs":{"href":"#steps"}}]}]},
+ {"type":"paragraph"},
+ {"type":"heading","attrs":{"level":3},"content":[{"type":"text","text":"Steps"}]},
+ {"type":"orderedList","attrs":{"start":3},"content":[{"type":"listItem","content":[{"type":"paragraph","content":[{"type":"text","text":"Third"}]}]},{"type":"listItem","content":[{"type":"paragraph","content":[{"type":"text","text":"Fourth"}]},{"type":"bulletList","content":[{"type":"listItem","content":[{"type":"paragraph","content":[{"type":"text","text":"Nested"}]}]}]}]}]},
+ {"type":"blockquote","content":[{"type":"paragraph","content":[{"type":"text","text":"A quote"}]}]},
+ {"type":"codeBlock","attrs":{"language":"dart"},"content":[{"type":"text","text":"Agent44.showMessenger(context);"}]},
+ {"type":"horizontalRule"},
+ {"type":"image","attrs":{"src":"/media/help/c1/f1","alt":"Settings screen","title":"The settings screen"}},
+ {"type":"callout","attrs":{"tone":"warning"},"content":[{"type":"paragraph","content":[{"type":"text","text":"Careful"}]}]},
+ {"type":"embed","attrs":{"provider":"youtube","id":"dQw4w9WgXcQ"}},
+ {"type":"table","content":[{"type":"tableRow","content":[{"type":"tableHeader","content":[{"type":"paragraph","content":[{"type":"text","text":"Plan"}]}]},{"type":"tableHeader","content":[{"type":"paragraph","content":[{"type":"text","text":"Seats"}]}]}]},{"type":"tableRow","content":[{"type":"tableCell","attrs":{"colspan":2},"content":[{"type":"paragraph","content":[{"type":"text","text":"Unlimited"}]}]}]}]},
+ {"type":"futureNode","content":[{"type":"text","text":"From a newer server"}]}
+]}
