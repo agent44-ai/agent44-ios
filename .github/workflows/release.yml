@@ -1,0 +1,104 @@
+name: Release
+
+# Push a tag vX.Y.Z on main to release (RELEASING.md). Nothing here runs on branches.
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+", "v[0-9]+.[0-9]+.[0-9]+-*"]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+# The organization token is read-only. Only the release job widens that, to push the plain tag and open the GitHub release.
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag matches the SDK and both podspecs
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          grep -q "agent44SDKVersion = \"$version\"" Sources/Agent44Core/Core/Log.swift || { echo "::error::agent44SDKVersion isn't $version"; exit 1; }
+          for f in Agent44.podspec Agent44Core.podspec; do
+            grep -Eq "s.version *= *'$version'" "$f" || { echo "::error::$f isn't $version"; exit 1; }
+          done
+
+  # The same checks as CI (.github/workflows/ci.yml).
+  linux:
+    needs: version
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift build
+      - run: swift test
+
+  macos:
+    needs: version
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Core tests
+        run: swift test
+      - name: Build the SDK for iOS
+        run: |
+          xcodebuild build \
+            -scheme Agent44 \
+            -destination 'generic/platform=iOS Simulator' \
+            -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO | xcpretty || exit ${PIPESTATUS[0]}
+      - name: Core tests on the iOS simulator
+        run: |
+          xcodebuild test \
+            -scheme Agent44-Package \
+            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            CODE_SIGNING_ALLOWED=NO | xcpretty || exit ${PIPESTATUS[0]}
+      - name: Example app
+        run: |
+          brew install xcodegen
+          cd Example
+          xcodegen
+          xcodebuild build \
+            -project Agent44Example.xcodeproj \
+            -scheme Agent44Example \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO | xcpretty || exit ${PIPESTATUS[0]}
+      - name: CocoaPods lint
+        run: |
+          pod lib lint Agent44Core.podspec --allow-warnings
+          pod lib lint Agent44.podspec --allow-warnings --include-podspecs=Agent44Core.podspec
+
+  release:
+    needs: [linux, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      # SwiftPM, CocoaPods' :tag and JitPack all read the plain version, so the release also gets an X.Y.Z tag.
+      - name: Add the plain X.Y.Z tag
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if git ls-remote --exit-code --tags origin "refs/tags/${version}" >/dev/null; then
+            echo "Version ${version} is already published."
+          else
+            git tag "${version}" "$GITHUB_SHA"
+            git push origin "refs/tags/${version}"
+          fi
+      - name: GitHub release with the changelog's notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "GitHub release $GITHUB_REF_NAME already exists."
+            exit 0
+          fi
+          awk -v v="$version" 'index($0, "## " v) == 1 { f = 1; next } /^## / { f = 0 } f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "See CHANGELOG.md." > notes.md
+          flags=""
+          case "$version" in *-*) flags="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md $flags

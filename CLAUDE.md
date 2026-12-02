@@ -4,7 +4,7 @@ Guidance for Claude (and humans) working on agent44's iOS SDK. Keep it current: 
 
 ## What this is
 
-The native iOS SDK for [agent44](https://agent44.ai): a port of the Flutter SDK (`harithwick/agent44-flutter`, `lib/src/`) that talks to the same API (`harithwick/agent44-nextjs`, `app/api/v1/**`, contracts in `docs/sdk/*.md` and `docs/developers/api-*.md`) in the same way. **Keep it in step with both.** When the Flutter SDK or the server changes a wire behaviour (an endpoint, a header, a field, a retry rule, a payload key), change it here in the same way; where Flutter and the server disagree, the server's code wins.
+The native iOS SDK for [agent44](https://agent44.ai): a port of the Flutter SDK (`agent44-ai/agent44-flutter`, `lib/src/`) that talks to the same API (`harithwick/agent44-nextjs`, `app/api/v1/**`, contracts in `docs/sdk/*.md` and `docs/developers/api-*.md`) in the same way. **Keep it in step with both.** When the Flutter SDK or the server changes a wire behaviour (an endpoint, a header, a field, a retry rule, a payload key), change it here in the same way; where Flutter and the server disagree, the server's code wins.
 
 ## Layout
 
@@ -39,3 +39,7 @@ pod lib lint Agent44.podspec --include-podspecs=Agent44Core.podspec
 ```
 
 CI (`.github/workflows/ci.yml`) runs the core's tests on Linux and macOS, builds the SDK and the example app for the iOS simulator, and lints the podspecs.
+
+## Releasing
+
+Trunk-based: `main` only, squash-merged PRs with Conventional Commit titles, and a `vX.Y.Z` tag runs `.github/workflows/release.yml`. The steps are in `RELEASING.md`; contributor rules in `CONTRIBUTING.md`.

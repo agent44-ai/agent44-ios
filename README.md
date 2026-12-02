@@ -4,7 +4,7 @@ Add customer support to your iOS app in a few minutes: a chat with your team and
 
 SwiftUI and UIKit, **iOS 15** and newer. Written in Swift, no dependencies.
 
-Also for [Flutter](https://github.com/harithwick/agent44-flutter), [Android](https://github.com/harithwick/agent44-android) and [React Native](https://github.com/harithwick/agent44-react-native), with the same screens and the same behaviour.
+Also for [Flutter](https://github.com/agent44-ai/agent44-flutter), [Android](https://github.com/agent44-ai/agent44-android) and [React Native](https://github.com/agent44-ai/agent44-react-native), with the same screens and the same behaviour.
 
 **Guides:** [agent44 for iOS](https://agent44.ai/platforms/ios) · [Force an app update on iOS](https://agent44.ai/blog/force-update-ios-android-react-native) · [Show a What's New screen](https://agent44.ai/blog/whats-new-screen) · [developer docs](https://agent44.ai/help-center/developers)
 
@@ -21,7 +21,7 @@ In agent44, open **Settings › Apps**, pick your iOS app (or **Add app**) and c
 **Swift Package Manager** (Xcode: File › Add Package Dependencies…):
 
 ```
-https://github.com/harithwick/agent44-ios
+https://github.com/agent44-ai/agent44-ios
 ```
 
 Add the **Agent44** product to your app target. (**Agent44Core** is every API without the screens, for apps that build their own.)
@@ -29,7 +29,7 @@ Add the **Agent44** product to your app target. (**Agent44Core** is every API wi
 Or in a `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/harithwick/agent44-ios", from: "0.7.0"),
+.package(url: "https://github.com/agent44-ai/agent44-ios", from: "0.7.0"),
 // …
 .product(name: "Agent44", package: "agent44-ios"),
 ```
@@ -37,8 +37,8 @@ Or in a `Package.swift`:
 **CocoaPods** (from this repository: the pods aren't on CocoaPods trunk, which is read-only):
 
 ```ruby
-pod 'Agent44Core', :git => 'https://github.com/harithwick/agent44-ios.git', :tag => '0.7.0'
-pod 'Agent44', :git => 'https://github.com/harithwick/agent44-ios.git', :tag => '0.7.0'
+pod 'Agent44Core', :git => 'https://github.com/agent44-ai/agent44-ios.git', :tag => '0.7.0'
+pod 'Agent44', :git => 'https://github.com/agent44-ai/agent44-ios.git', :tag => '0.7.0'
 ```
 
 So users can attach photos, the SDK uses the system photo picker, which needs no permission. If your app reads the photo library elsewhere, keep your own `NSPhotoLibraryUsageDescription` in `Info.plist`; the SDK doesn't need one.
@@ -475,7 +475,7 @@ Agent44.configure(publicKey: "…", onError: { error, context in
 ## Troubleshooting
 
 **Xcode can't find a version of the package**
-Use `https://github.com/harithwick/agent44-ios` with the rule "Up to Next Major Version" from `0.7.0`. Releases are tagged `X.Y.Z` in that repository.
+Use `https://github.com/agent44-ai/agent44-ios` with the rule "Up to Next Major Version" from `0.7.0`. Releases are tagged `X.Y.Z` in that repository.
 
 **The chat shows a setup screen instead of your workspace**
 The key is missing or mistyped. It must be the public SDK key from **Settings › Apps**, starting with `a44_pub_`. The screen says what's wrong with it.
@@ -512,7 +512,7 @@ Compared with the Flutter SDK 0.7.0, this version doesn't have these yet:
 
 ## Support
 
-Questions and bugs: [support@agent44.ai](mailto:support@agent44.ai) or [GitHub issues](https://github.com/harithwick/agent44-ios/issues).
+Questions and bugs: [support@agent44.ai](mailto:support@agent44.ai) or [GitHub issues](https://github.com/agent44-ai/agent44-ios/issues).
 
 ## License
 
