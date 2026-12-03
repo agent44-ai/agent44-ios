@@ -1,6 +1,6 @@
 # Releasing
 
-How agent44 for iOS is developed and released. It's published to Swift Package Manager and CocoaPods, both straight from the Git tag.
+How agent44 for iOS is developed and released. It's published to Swift Package Manager and CocoaPods, both straight from the Git tag. The product website is [agent44.ai](https://agent44.ai).
 
 Merge pull requests to `main`. When users will notice a change, add a line under `## Unreleased` in `CHANGELOG.md`. To ship, open a pull request that bumps the version and moves `## Unreleased` to the new version, merge it, and push a `vX.Y.Z` tag.
 

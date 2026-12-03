@@ -1,6 +1,6 @@
 # Contributing to agent44 for iOS
 
-Thanks for helping. Bug reports, fixes and docs improvements are all welcome.
+Thanks for helping. Bug reports, fixes and docs improvements are all welcome. agent44 is at [agent44.ai](https://agent44.ai).
 
 ## Before you start
 

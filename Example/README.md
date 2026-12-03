@@ -1,6 +1,6 @@
 # agent44 example app
 
-Every screen of the SDK behind a button, signing in and out, and push.
+Every screen of the SDK behind a button, signing in and out, and push. agent44 is at [agent44.ai](https://agent44.ai).
 
 ```sh
 brew install xcodegen
