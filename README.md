@@ -37,8 +37,8 @@ Or in a `Package.swift`:
 **CocoaPods** (from this repository: the pods aren't on CocoaPods trunk, which is read-only):
 
 ```ruby
-pod 'Agent44Core', :git => 'https://github.com/agent44-ai/agent44-ios.git', :tag => '0.7.0'
-pod 'Agent44', :git => 'https://github.com/agent44-ai/agent44-ios.git', :tag => '0.7.0'
+pod 'Agent44Core', :git => 'https://github.com/agent44-ai/agent44-ios.git', :tag => 'v0.7.0'
+pod 'Agent44', :git => 'https://github.com/agent44-ai/agent44-ios.git', :tag => 'v0.7.0'
 ```
 
 So users can attach photos, the SDK uses the system photo picker, which needs no permission. If your app reads the photo library elsewhere, keep your own `NSPhotoLibraryUsageDescription` in `Info.plist`; the SDK doesn't need one.
@@ -475,7 +475,7 @@ Agent44.configure(publicKey: "…", onError: { error, context in
 ## Troubleshooting
 
 **Xcode can't find a version of the package**
-Use `https://github.com/agent44-ai/agent44-ios` with the rule "Up to Next Major Version" from `0.7.0`. Releases are tagged `X.Y.Z` in that repository.
+Use `https://github.com/agent44-ai/agent44-ios` with the rule "Up to Next Major Version" from `0.7.0`. Releases are tagged `vX.Y.Z` in that repository.
 
 **The chat shows a setup screen instead of your workspace**
 The key is missing or mistyped. It must be the public SDK key from **Settings › Apps**, starting with `a44_pub_`. The screen says what's wrong with it.

@@ -9,7 +9,7 @@ Pod::Spec.new do |s|
   s.homepage         = 'https://agent44.ai/platforms/ios'
   s.license          = { :type => 'MIT', :file => 'LICENSE' }
   s.author           = { 'agent44' => 'support@agent44.ai' }
-  s.source           = { :git => 'https://github.com/agent44-ai/agent44-ios.git', :tag => s.version.to_s }
+  s.source           = { :git => 'https://github.com/agent44-ai/agent44-ios.git', :tag => "v#{s.version}" }
   s.ios.deployment_target = '15.0'
   s.swift_versions   = ['5.9', '5.10']
   s.source_files     = 'Sources/Agent44/**/*.swift'

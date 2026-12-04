@@ -24,7 +24,7 @@ Merge pull requests to `main`. When users will notice a change, add a line under
 
 4. The **Release** workflow (`.github/workflows/release.yml`) checks that the tag matches the version in the code, runs the tests, publishes and creates the GitHub release from the changelog's `## X.Y.Z` section.
 
-There's no registry to upload to: Swift Package Manager and CocoaPods' `:git`/`:tag` both read the Git tag. The workflow checks the versions, runs the tests, adds the plain `X.Y.Z` tag next to `vX.Y.Z` (the podspecs' `s.source` and most SwiftPM tooling expect it) and creates the GitHub release. Nothing is pushed to CocoaPods trunk: it's read-only from December 2026.
+There's no registry to upload to: Swift Package Manager and CocoaPods' `:git`/`:tag` both read the Git tag. The workflow checks the versions, runs the tests and creates the GitHub release. Tags are only ever `vX.Y.Z`: SwiftPM reads them as `X.Y.Z`, and the podspecs' `s.source` and the Podfile lines name the `v` tag. Nothing is pushed to CocoaPods trunk: it's read-only from December 2026.
 
 A tag with a suffix (`v0.8.0-beta.1`) makes a prerelease. If the workflow fails before publishing, fix it on `main`, delete the tag (`git push origin :refs/tags/vX.Y.Z`) and tag again. Once a version is published, never reuse its number: release the next patch. Pushing the same tag again is safe: if that version is already published, the workflow says so and still creates the GitHub release.
 
