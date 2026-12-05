@@ -34,6 +34,7 @@
                         HorizonEyes(color: onColor(for: brand).color, size: 28)
                             .frame(width: 60, height: 60)
                         if state.unreadCount > 0 {
+                            // Pops in from 0.6 on the settle spring (M13).
                             Text(state.unreadCount > 99 ? "99+" : "\(state.unreadCount)")
                                 .font(.system(size: min(badgeFont, 18), weight: .bold))
                                 .foregroundColor(.white)
@@ -42,10 +43,13 @@
                                 .background(Capsule().fill(Palette.danger))
                                 .overlay(Capsule().stroke(Color.white, lineWidth: 2))
                                 .offset(x: 4, y: -4)
+                                .transition(.scale(scale: 0.6).combined(with: .opacity))
                         }
                     }
+                    .animation(Motion.settle, value: state.unreadCount > 0)
                 }
-                .buttonStyle(.plain)
+                // Presses to 0.94 and springs back (M14).
+                .buttonStyle(PressScaleStyle())
                 .accessibilityLabel(Text(strings.chatWithUs))
                 .accessibilityValue(Text(state.unreadCount > 0 ? strings.unreadConversationsLabel(state.unreadCount) : ""))
             }
@@ -113,6 +117,9 @@
                 badge.widthAnchor.constraint(greaterThanOrEqualToConstant: 22),
             ])
             addTarget(self, action: #selector(tapped), for: .touchUpInside)
+            // Presses to 0.94 and springs back on the settle spring (M14).
+            addTarget(self, action: #selector(pressed), for: [.touchDown, .touchDragEnter])
+            addTarget(self, action: #selector(released), for: [.touchUpInside, .touchUpOutside, .touchCancel, .touchDragExit])
             let state = Agent44State.shared
             state.$unreadCount.combineLatest(state.$settings, state.$isConfigured)
                 .receive(on: DispatchQueue.main)
@@ -125,7 +132,13 @@
             let brand = (Agent44.currentContext?.theme ?? Agent44Theme()).brand(workspace: settings?.brandColor)
             backgroundColor = brand.uiColor
             tintColor = onColor(for: brand).uiColor
+            let appearing = badge.isHidden && unread > 0
             badge.isHidden = unread == 0
+            if appearing && !Self.reduced {
+                // Pops in from 0.6 on the settle spring (M13).
+                badge.transform = CGAffineTransform(scaleX: 0.6, y: 0.6)
+                springBack(badge)
+            }
             badge.text = unread > 99 ? " 99+ " : " \(unread) "
             // The context's strings arrive with `configure`, which can come after the button is made.
             accessibilityLabel = Self.strings.chatWithUs
@@ -136,5 +149,50 @@
         private static var strings: Agent44Strings { Agent44.currentContext?.strings ?? Agent44Strings() }
 
         @objc private func tapped() { Agent44.openChat() }
+
+        private static var reduced: Bool { UIAccessibility.isReduceMotionEnabled || !Agent44Motion.animate }
+
+        @objc private func pressed() {
+            guard !Self.reduced else { return }
+            let c = Agent44Motion.enter
+            let animator = UIViewPropertyAnimator(
+                duration: Agent44Motion.micro,
+                timingParameters: UICubicTimingParameters(controlPoint1: CGPoint(x: c.0, y: c.1), controlPoint2: CGPoint(x: c.2, y: c.3)))
+            animator.addAnimations { self.transform = CGAffineTransform(scaleX: 0.94, y: 0.94) }
+            animator.startAnimation()
+        }
+
+        @objc private func released() {
+            guard !Self.reduced else { return }
+            springBack(self)
+        }
+
+        private func springBack(_ view: UIView) {
+            let spring = UISpringTimingParameters(
+                mass: 1, stiffness: CGFloat(Agent44Motion.springStiffness), damping: CGFloat(Agent44Motion.springDamping), initialVelocity: .zero)
+            let animator = UIViewPropertyAnimator(duration: 0.4, timingParameters: spring)
+            animator.addAnimations { view.transform = .identity }
+            animator.startAnimation()
+        }
+
+        public override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard window != nil, !blinked, !Self.reduced, let eyes = imageView else { return }
+            blinked = true
+            // The eyes shut to 10% at the end of each 5.5 s cycle, three times, then stay open (M8).
+            let shut = Agent44Motion.blinkLoop * 0.025
+            for i in 0..<Agent44Motion.launcherBlinks {
+                let at = Double(i) * Agent44Motion.blinkLoop + Agent44Motion.blinkLoop * 0.95 - shut
+                DispatchQueue.main.asyncAfter(deadline: .now() + at) { [weak eyes] in
+                    UIView.animate(withDuration: shut, delay: 0, options: [.curveLinear, .allowUserInteraction]) {
+                        eyes?.transform = CGAffineTransform(scaleX: 1, y: 0.1)
+                    } completion: { _ in
+                        UIView.animate(withDuration: shut, delay: 0, options: [.curveLinear, .allowUserInteraction]) { eyes?.transform = .identity }
+                    }
+                }
+            }
+        }
+
+        private var blinked = false
     }
 #endif

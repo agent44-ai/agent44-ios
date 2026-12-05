@@ -1,3 +1,14 @@
+## 0.8.0
+
+### Added
+
+- Motion, on the same timings as every agent44 messenger (agent44's `docs/sdk/motion.md`, tokens in `Agent44Motion`): new messages rise in (yours from below and shown at 70% until sent, the team's and Ana's with a slight fade and scale, a burst 40 ms apart), the typing dots fade and lift in turn, Ana's eyes scan on a smoother curve, the typing row and the New message pill pop in, quick replies rise in one after another and dip when pressed, the Send button and launcher press and spring back, the launcher's eyes blink three times after it appears and its badge pops in, each tab's page rises in, the messenger opens up from the bottom in 340 ms and closes in 240 ms on the contract's curves (it used the system's cover transition), and first loads show placeholder rows after 300 ms instead of a spinner. Pushed screens keep iOS's own navigation (swipe back). With Reduce Motion nothing moves or scales. `Agent44Motion.animate = false` stills it all for your UI tests.
+
+### Fixed
+
+- A quick-reply question shown with `Agent44.showMessage` lost its text in the chat: only its chips showed.
+- Tapping a quick reply greyed out every chip; now the tapped one stays and the others fade out.
+
 # Changelog
 
 ## 0.7.1

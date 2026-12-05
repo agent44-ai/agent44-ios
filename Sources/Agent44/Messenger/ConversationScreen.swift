@@ -328,6 +328,10 @@
         @State private var atBottom = true
         /// A message arrived while the user was scrolled up.
         @State private var showsNewMessage = false
+        /// Ids on screen when the thread first drew (they never animate), and how long each
+        /// later one waits before coming in (M4, M5).
+        @State private var known: Set<String>?
+        @State private var entering: [String: TimeInterval] = [:]
 
         var body: some View {
             let c = model.controller
@@ -342,7 +346,7 @@
                         if c.startedNew || entries.isEmpty {
                             Greeting(settings: context.settings ?? c.settings, palette: palette, fonts: fonts)
                         }
-                        ForEach(Array(entries.enumerated()), id: \.element.id) { i, entry in
+                        ForEach(Array(entries.enumerated()), id: \.element.stableKey) { i, entry in
                             let previous = i > 0 ? entries[i - 1] : nil
                             let next = i + 1 < entries.count ? entries[i + 1] : nil
                             if previous == nil || !Calendar.current.isDate(previous!.createdAt, inSameDayAs: entry.createdAt) {
@@ -361,10 +365,19 @@
                                 onRetry: { c.retry(entry) },
                                 onDiscard: { c.discard(entry) }
                             )
-                            .id(entry.id)
+                            .enter(
+                                entry.isFromUser ? .sent : .message,
+                                animate: entering[entry.stableKey] != nil,
+                                delay: entering[entry.stableKey] ?? 0,
+                                anchor: entry.isFromUser ? .bottomTrailing : .bottomLeading
+                            )
+                            .id(entry.stableKey)
                         }
                         if let typing = c.typing {
-                            TypingBubble(name: typing.name, isAgent: typing.isAgent, palette: palette, fonts: fonts).id("typing")
+                            // The row pops in (fade, scale from 0.96: M6, M7).
+                            TypingBubble(name: typing.name, isAgent: typing.isAgent, palette: palette, fonts: fonts)
+                                .enter(.pop)
+                                .id("typing")
                         }
                         if c.waitingForTeam {
                             let expected = (context.settings ?? c.settings)?.expectedReply ?? ""
@@ -407,21 +420,32 @@
                             .shadow(color: .black.opacity(0.15), radius: 6, y: 2)
                             .tapTarget()
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PressScaleStyle())
                         .padding(.bottom, 6)
-                        .transition(.opacity)
+                        // Pops in from 0.6 on the settle spring (M13).
+                        .transition(.opacity.combined(with: .scale(scale: 0.6)))
                     }
                 }
                 .onAppear {
                     proxy.scrollTo("bottom", anchor: .bottom)
-                    if !c.loading { seen = Set(entries.map(\.id)) }
+                    if !c.loading {
+                        seen = Set(entries.map(\.id))
+                        known = Set(entries.map(\.stableKey))
+                    }
+                }
+                .onChange(of: entries.map(\.stableKey)) { ids in
+                    if c.loading && entries.isEmpty { return }
+                    let next = Agent44Motion.entrances(
+                        ids: ids, mine: Dictionary(entries.map { ($0.stableKey, $0.isFromUser) }, uniquingKeysWith: { a, _ in a }), known: known)
+                    known = next.known
+                    entering.merge(next.delays) { a, _ in a }
                 }
                 .onChange(of: entries.last?.id) { _ in
                     // The user's own message, or they're at the end already: follow it.
                     if atBottom || entries.last?.isFromUser == true {
                         withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo("bottom", anchor: .bottom) }
                     } else if seen != nil {
-                        withAnimation(.easeOut(duration: 0.2)) { showsNewMessage = true }
+                        withAnimation(Motion.settle) { showsNewMessage = true }
                     }
                     announceIncoming(entries, loading: c.loading)
                 }
@@ -631,7 +655,9 @@
             .background(shape.fill(fill))
             .overlay(shape.stroke(palette.border, lineWidth: mine ? 0 : 1))
             .frame(maxWidth: min(UIScreen.main.bounds.width, ThreadView.columnWidth) * 0.78, alignment: mine ? .trailing : .leading)
-            .opacity(entry.isOutgoing && !entry.isFailed ? 0.75 : 1)
+            // While it's on its way it sits at 70%, then settles to full (M5).
+            .opacity(entry.isOutgoing && !entry.isFailed ? 0.7 : 1)
+            .animation(Motion.enter(Agent44Motion.micro), value: entry.isOutgoing)
             .accessibilityElement(children: .combine)
             .accessibilityLabel(Text("\(mine ? context.strings.you : (entry.authorName ?? context.strings.support)), \(time): \(entry.body)"))
         }
@@ -686,7 +712,6 @@
         let isAgent: Bool
         let palette: Palette
         let fonts: Fonts
-        @State private var phase = false
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
@@ -698,11 +723,17 @@
                         .background(RoundedRectangle(cornerRadius: 18).fill(palette.card))
                         .overlay(RoundedRectangle(cornerRadius: 18).stroke(palette.border))
                 } else {
-                    HStack(spacing: 4) {
-                        ForEach(0..<3) { i in
-                            Circle().fill(palette.muted).frame(width: 7, height: 7)
-                                .opacity(reduceMotion ? 0.6 : (phase ? 1 : 0.3))
-                                .animation(reduceMotion ? nil : .easeInOut(duration: 0.6).repeatForever().delay(Double(i) * 0.2), value: phase)
+                    // Each dot brightens and lifts 2 pt in turn, 200 ms apart, every 1.2 s (M6).
+                    TimelineView(.animation(minimumInterval: nil, paused: Motion.reduced(reduceMotion))) { timeline in
+                        let t = Motion.reduced(reduceMotion)
+                            ? nil : timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: Agent44Motion.typingLoop) / Agent44Motion.typingLoop
+                        HStack(spacing: 4) {
+                            ForEach(0..<3) { i in
+                                let lift = t.map { Agent44Motion.typingDot(i, at: $0) }
+                                Circle().fill(palette.muted).frame(width: 7, height: 7)
+                                    .opacity(lift.map { 0.35 + 0.65 * $0 } ?? 0.6)
+                                    .offset(y: -2 * (lift ?? 0))
+                            }
                         }
                     }
                     .padding(.horizontal, 14).padding(.vertical, 12)
@@ -711,7 +742,6 @@
                 }
             }
             .padding(.top, 8)
-            .onAppear { phase = true }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(context.strings.typingLabel(name)))
         }
@@ -883,10 +913,12 @@
                         .padding(.horizontal, 16)
                         .frame(minHeight: 44)
                         .background(Capsule().fill(palette.strong))
+                        // Lights up as there's something to send; presses to 0.94 and springs back (M11).
                         .opacity(model.canSend ? 1 : 0.4)
+                        .animation(Motion.enter(Agent44Motion.micro), value: model.canSend)
                         .fixedSize()
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressScaleStyle())
                     .disabled(!model.canSend)
                     .accessibilityLabel(Text(context.strings.send))
                 }
@@ -927,5 +959,12 @@
             .onSubmit { model.send() }
             .accessibilityLabel(context.strings.composerHint)
         }
+    }
+#endif
+
+#if canImport(UIKit)
+    extension ChatEntry {
+        /// The user's own message keeps its client id from "sending" to stored, so its bubble stays put.
+        var stableKey: String { isFromUser ? (clientId ?? id) : id }
     }
 #endif

@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'Agent44Core'
-  s.version          = '0.7.1' # keep in step with agent44SDKVersion in Sources/Agent44Core/Core/Log.swift
+  s.version          = '0.8.0' # keep in step with agent44SDKVersion in Sources/Agent44Core/Core/Log.swift
   s.summary          = 'agent44 for iOS, headless: every API (chat, help center, in-app messages, push) and no UI.'
   s.homepage         = 'https://agent44.ai/platforms/ios'
   s.license          = { :type => 'MIT', :file => 'LICENSE' }

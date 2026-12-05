@@ -7,6 +7,8 @@
     /// whatever presented it).
     final class SDKHostingController<Content: View>: UIHostingController<Content> {
         var onGone: (() -> Void)?
+        /// Kept here: a view controller holds its transitioning delegate weakly.
+        var transition: UIViewControllerTransitioningDelegate?
         private var reported = false
 
         override func viewDidDisappear(_ animated: Bool) {
@@ -69,8 +71,8 @@
         private static var lastRequest: String?
         private static weak var lastController: UIViewController?
 
-        /// Shows `screen` over the app, sliding up from the bottom (in place under Reduce
-        /// Motion), and calls `onClose` once it's gone. The same `request` while its screen
+        /// Shows `screen` over the app, sliding up from the bottom on the motion contract's
+        /// timing (`SlideUpTransition`; a fade under Reduce Motion), and calls `onClose` once it's gone. The same `request` while its screen
         /// is still on top (a double tap) does nothing.
         @discardableResult
         static func show<V: View>(
@@ -85,7 +87,7 @@
                 return false
             }
             let box = WeakBox<UIViewController>()
-            let dismiss: () -> Void = { box.value?.dismiss(animated: !UIAccessibility.isReduceMotionEnabled) }
+            let dismiss: () -> Void = { box.value?.dismiss(animated: true) }
             let root: AnyView
             if navigation {
                 root = AnyView(
@@ -99,12 +101,14 @@
             let hosting = SDKHostingController(rootView: root)
             box.value = hosting
             hosting.modalPresentationStyle = .fullScreen
-            hosting.modalTransitionStyle = .coverVertical
+            let transition = SlideUpTransition()
+            hosting.transition = transition
+            hosting.transitioningDelegate = transition
             hosting.onGone = { [weak hosting] in
                 if lastController == nil || lastController === hosting { lastRequest = nil }
                 onClose?()
             }
-            host.present(hosting, animated: !UIAccessibility.isReduceMotionEnabled)
+            host.present(hosting, animated: true)
             lastRequest = request
             lastController = hosting
             return true

@@ -2,7 +2,7 @@ import Foundation
 
 /// The SDK's version, sent as the `sdk_version` attribute and in the User-Agent.
 /// Keep in step with `Agent44.podspec` and CHANGELOG.md.
-public let agent44SDKVersion = "0.7.1"
+public let agent44SDKVersion = "0.8.0"
 
 /// Where in the SDK a failure reported to `onError` happened. `name` is short and stable
 /// (`push_token`), so it can go into a crash reporter as a tag. Later versions may add

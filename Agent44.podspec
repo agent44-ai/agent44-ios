@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'Agent44'
-  s.version          = '0.7.1' # keep in step with Agent44Core.podspec
+  s.version          = '0.8.0' # keep in step with Agent44Core.podspec
   s.summary          = 'agent44 for iOS: in-app support chat, your help center with AI answers, in-app messages, force updates, What\'s New and push.'
   s.description      = <<-DESC
     Add customer support to your iOS app in a few minutes: a chat with your team and AI agent,

@@ -358,6 +358,16 @@ final class ConversationControllerTests: XCTestCase {
         controller.stop()
     }
 
+    func testAQuickReplyQuestionTheAppShowedKeepsItsText() async throws {
+        let transport = FakeTransport { _, _ in json(200, ["name": "Acme"]) }
+        let client = try await makeClient(transport)
+        let controller = ConversationController(client: client)
+        _ = client.showMessage(.picker(PickerContent(id: "q", text: "What is it about?", choices: [PickerChoice(value: "bug", label: "A bug")], style: .quickReplies)))
+        let entries = controller.entries()
+        XCTAssertEqual(entries.last?.body, "What is it about?")
+        XCTAssertNotNil(controller.quickReplies(entries))
+    }
+
     func testQuickRepliesOnlyForTheNewestUnansweredQuestion() async throws {
         var question = message("m1", "agent", at: "2026-11-25T10:00:01Z", body: "Pick one\n• A").object!
         question["sender_kind"] = "workflow"
