@@ -371,7 +371,7 @@
                                 delay: entering[entry.stableKey] ?? 0,
                                 anchor: entry.isFromUser ? .bottomTrailing : .bottomLeading
                             )
-                            .id(entry.id)
+                            .id(entry.stableKey)
                         }
                         if let typing = c.typing {
                             // The row pops in (fade, scale from 0.96: M6, M7).

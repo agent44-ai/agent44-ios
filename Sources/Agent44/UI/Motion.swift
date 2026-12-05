@@ -221,6 +221,10 @@
                 if presenting {
                     if let to = context.viewController(forKey: .to) { view.frame = context.finalFrame(for: to) }
                     container.addSubview(view)
+                } else if let below = context.view(forKey: .to) {
+                    // A full-screen presentation took the app's own view away: put it back behind.
+                    if let to = context.viewController(forKey: .to) { below.frame = context.finalFrame(for: to) }
+                    container.insertSubview(below, belowSubview: view)
                 }
                 let height = container.bounds.height
                 let off: CGAffineTransform = reduced ? .identity : CGAffineTransform(translationX: 0, y: height)
