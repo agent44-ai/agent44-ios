@@ -1,10 +1,24 @@
-# Changelog
-
 ## 0.8.0
 
 ### Added
 
 - Motion, on the same timings as every agent44 messenger (agent44's `docs/sdk/motion.md`, tokens in `Agent44Motion`): new messages rise in (yours from below and shown at 70% until sent, the team's and Ana's with a slight fade and scale, a burst 40 ms apart), the typing dots fade and lift in turn, Ana's eyes scan on a smoother curve, the typing row and the New message pill pop in, quick replies rise in one after another and dip when pressed, the Send button and launcher press and spring back, the launcher's eyes blink three times after it appears and its badge pops in, each tab's page rises in, the messenger opens up from the bottom in 340 ms and closes in 240 ms on the contract's curves (it used the system's cover transition), and first loads show placeholder rows after 300 ms instead of a spinner. Pushed screens keep iOS's own navigation (swipe back). With Reduce Motion nothing moves or scales. `Agent44Motion.animate = false` stills it all for your UI tests.
+
+### Fixed
+
+- A quick-reply question shown with `Agent44.showMessage` lost its text in the chat: only its chips showed.
+- Tapping a quick reply greyed out every chip; now the tapped one stays and the others fade out.
+
+# Changelog
+
+## 0.7.1
+
+### Release
+
+- Releases are tagged `vX.Y.Z` only (no plain `X.Y.Z` tag any more): CocoaPods' `:tag` is `'v0.7.1'`. SwiftPM's version rules are unchanged.
+
+### Added
+
 - Every request names the SDK, its version and the OS in `X-A44-SDK` (`ios`), `X-A44-SDK-Version` and `X-A44-Platform` (`ios`), the same three headers every agent44 SDK sends (`Agent44HTTP.sdkHeaders`). agent44 shows them as the app's "SDK versions in use" and stores them on the contact (`sdk`, `sdk_version`, `platform`).
 - Sign-in tokens: `Agent44User.token` proves the user with the workspace's sign-in provider (Firebase Auth, Supabase Auth, OpenID Connect), sent as `X-A44-User-Token` and `user_token` in `/v1/identify`; either it or `signature` is enough. `Agent44.updateUserToken(_:)` replaces it when the provider refreshes it. `configure`'s `onTokenExpired` is asked for a fresh token when agent44 answers 401 `identity_token_expired`: requests refused at the same time share one call, and each is sent again once (a message keeps its `client_id`). The token is kept in the Keychain with the signature.
 - Confirm cards: the AI agent can ask the user to confirm an action it would take for them (cancel a subscription, change a booking). `MessageContent.confirm` (`ConfirmContent`) draws as a card with Confirm and Cancel, then how it went; nothing happens until the user taps. `ConversationsAPI.confirm(_:messageId:confirm:)` answers one (`confirmRefusal` reads the card back from a 409), `ConversationController.confirm(_:card:confirm:)` does it for a chat, and `ConversationsAPI.capabilities` declares `confirm_card`, which `Agent44.configure` sets for the SDK's own chat. Needs agent44 with AI actions.
@@ -21,8 +35,6 @@
 
 ### Fixed
 
-- A quick-reply question shown with `Agent44.showMessage` lost its text in the chat: only its chips showed.
-- Tapping a quick reply greyed out every chip; now the tapped one stays and the others fade out.
 - Close, back, attach, send, rating stars, the image viewer's close and in-app messages' close buttons have 44-point tap areas (they look the same size).
 - Dynamic Type: faces, logos, tab icons and the launcher's badge grow with the text size; titles take two lines at the accessibility sizes instead of shrinking; tab labels stay on one line; the Online pill no longer wraps.
 - A chat bubble's tail is on the speaker's side in right-to-left languages.
