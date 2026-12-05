@@ -75,7 +75,12 @@ public struct ChatEntry: Sendable, Equatable, Identifiable {
 
     static func from(_ m: LocalMessage, name: String?, avatarUrl: String?) -> ChatEntry {
         let body: String
-        if case .text(let text) = m.content { body = text } else { body = "" }
+        switch m.content {
+        case .text(let text): body = text
+        // A quick-reply question's chips go over the message box: its bubble shows the question.
+        case .picker(let p) where p.isQuickReplies: body = p.text
+        default: body = ""
+        }
         let content: MessageContent?
         if case .text = m.content { content = nil } else { content = m.content }
         return ChatEntry(

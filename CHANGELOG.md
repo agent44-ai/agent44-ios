@@ -21,6 +21,11 @@
 
 ### Fixed
 
+- A quick-reply question shown with `Agent44.showMessage` lost its text in the chat: only its chips showed.
+- Tapping a quick reply greyed out every chip; now the tapped one stays and the others fade out.
+
+### Fixed
+
 - Close, back, attach, send, rating stars, the image viewer's close and in-app messages' close buttons have 44-point tap areas (they look the same size).
 - Dynamic Type: faces, logos, tab icons and the launcher's badge grow with the text size; titles take two lines at the accessibility sizes instead of shrinking; tab labels stay on one line; the Online pill no longer wraps.
 - A chat bubble's tail is on the speaker's side in right-to-left languages.
