@@ -19,7 +19,8 @@
             GeometryReader { geo in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
-                    ForEach(picker.choices, id: \.value) { choice in
+                    // The chips rise in one after another, 30 ms apart, and press in under the finger (M9).
+                    ForEach(Array(picker.choices.enumerated()), id: \.element.value) { i, choice in
                         Button { onChoose(choice) } label: {
                             Text([choice.icon, choice.label].compactMap { $0 }.joined(separator: " "))
                                 .font(fonts.font(14, .semibold, relativeTo: .subheadline))
@@ -31,8 +32,9 @@
                                 .overlay(Capsule().strokeBorder(palette.brand.opacity(0.45)))
                                 .contentShape(Capsule())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PressScaleStyle(scale: 0.97))
                         .disabled(!enabled)
+                        .enter(.chip, delay: Double(i) * Agent44Motion.chipStagger)
                     }
                 }
                 .padding(.horizontal, 16)

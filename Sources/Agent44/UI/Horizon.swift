@@ -4,8 +4,8 @@
     import Agent44Core
 
     /// The AI agent's avatar (the Horizon character, `HorizonPlanet` in the core): the planet
-    /// from `brand` and two white eyes. `scan` slides the eyes side to side every 1.8 s while
-    /// the AI agent is answering; still with Reduce Motion, and still otherwise.
+    /// from `brand` and two white eyes. `scan` slides the eyes side to side every 1.8 s on the
+    /// move curve while the AI agent is answering; still with Reduce Motion, and still otherwise.
     struct HorizonAvatar: View {
         let brand: RGBColor
         var size: CGFloat = 22
@@ -27,28 +27,49 @@
                     Capsule().fill(Color.white).frame(width: CGFloat(eyes.width), height: CGFloat(eyes.height))
                     Capsule().fill(Color.white).frame(width: CGFloat(eyes.width), height: CGFloat(eyes.height))
                 }
-                .offset(x: scan && !reduceMotion ? (swing ? size * 0.05 : -size * 0.05) : 0, y: CGFloat(eyes.centreY) - size / 2)
-                .animation(scan && !reduceMotion ? .easeInOut(duration: 0.9).repeatForever(autoreverses: true) : nil, value: swing)
+                .offset(x: scanning ? (swing ? size * 0.05 : -size * 0.05) : 0, y: CGFloat(eyes.centreY) - size / 2)
+                .animation(scanning ? Motion.move(Agent44Motion.scanLoop / 2).repeatForever(autoreverses: true) : nil, value: swing)
             }
             .frame(width: size, height: size)
             .onAppear { if scan { swing = true } }
             .accessibilityHidden(true)
         }
+
+        private var scanning: Bool { scan && !Motion.reduced(reduceMotion) }
     }
 
-    /// The launcher's eyes, `color` on the brand colour: each a fifth of `size` wide.
+    /// The launcher's eyes, `color` on the brand colour: each a fifth of `size` wide. With
+    /// `blink` they shut to 10% at the end of each 5.5 s cycle, three times after they appear,
+    /// then stay open (M8), so a launcher always on screen never keeps the app drawing. Still
+    /// with Reduce Motion.
     struct HorizonEyes: View {
         let color: Color
         let size: CGFloat
+        var blink = true
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @State private var open: CGFloat = 1
+        @State private var started = false
 
         var body: some View {
             let w = size * 0.19
             HStack(spacing: w * 1.9) {
-                Capsule().fill(color).frame(width: w, height: w * 1.85)
-                Capsule().fill(color).frame(width: w, height: w * 1.85)
+                Capsule().fill(color).frame(width: w, height: w * 1.85).scaleEffect(x: 1, y: open)
+                Capsule().fill(color).frame(width: w, height: w * 1.85).scaleEffect(x: 1, y: open)
             }
             .frame(width: size, height: size)
             .accessibilityHidden(true)
+            .onAppear {
+                guard blink, !started, !Motion.reduced(reduceMotion) else { return }
+                started = true
+                let shut = Agent44Motion.blinkLoop * 0.025
+                for i in 0..<Agent44Motion.launcherBlinks {
+                    let at = Double(i) * Agent44Motion.blinkLoop + Agent44Motion.blinkLoop * 0.95 - shut
+                    DispatchQueue.main.asyncAfter(deadline: .now() + at) {
+                        withAnimation(.linear(duration: shut)) { open = 0.1 }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + shut) { withAnimation(.linear(duration: shut)) { open = 1 } }
+                    }
+                }
+            }
         }
     }
 

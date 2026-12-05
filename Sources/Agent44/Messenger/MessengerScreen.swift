@@ -52,6 +52,8 @@
                             ForEach(tabs, id: \.self) { t in
                                 if opened.contains(t) || t == current {
                                     page(t, home: home, palette: palette, fonts: fonts)
+                                        // Each time its tab is picked the page fades in and rises 4 pt (M3).
+                                        .enter(.tab, replay: t == current)
                                         .opacity(t == current ? 1 : 0)
                                         .allowsHitTesting(t == current)
                                         .accessibilityHidden(t != current)

@@ -474,6 +474,9 @@ Agent44.configure(publicKey: "…", onError: { error, context in
 
 ## Troubleshooting
 
+**UI tests or snapshots catch the SDK mid-animation**
+Set `Agent44Motion.animate = false` (from `Agent44Core`) in your test setup: the typing dots, Ana's eyes and loading placeholders stand still and screens appear without moving, as with Reduce Motion.
+
 **Xcode can't find a version of the package**
 Use `https://github.com/agent44-ai/agent44-ios` with the rule "Up to Next Major Version" from `0.7.0`. Releases are tagged `vX.Y.Z` in that repository.
 

@@ -30,10 +30,12 @@
         func set(_ newValue: Value) { value = newValue }
     }
 
-    /// A spinner in the middle of the space.
+    /// A first load (M12): rows shaped like a list, shown after 300 ms and pulsing, never a spinner.
     struct LoadingView: View {
+        @Environment(\.colorScheme) private var scheme
+
         var body: some View {
-            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+            SkeletonList(color: (scheme == .dark ? Color.white : Color.black).opacity(0.08))
         }
     }
 
