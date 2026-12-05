@@ -1,3 +1,14 @@
+## Unreleased
+
+### Fixed
+
+- The message box matches the Flutter SDK's: the field across the whole box (the placeholder no longer cuts off on a small iPhone), then a file and a photo button and Send under it, instead of one paperclip with a Photo or File menu. On an iPad it sits in the chat's column, lined up with the messages.
+- The greeting at the top of a new chat goes once it has messages, as in the other SDKs.
+- The app's own welcome messages (and `showMessage`) are no longer labelled "AI": only the AI agent's are.
+- The phone home shows the workspace's name beside its logo, as Flutter and the web do.
+- The launcher draws in the brand colour from the last launch while the settings load, instead of flashing the default blue.
+- A row of cards in the chat scrolls across the chat's whole column on an iPad (it was cut to one card's width).
+
 ## 0.8.0
 
 ### Added

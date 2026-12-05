@@ -105,7 +105,8 @@
                         NoticeBar(text: notice, palette: palette, fonts: fonts) { model.notice = nil }
                     }
                     quickReplies(palette, fonts)
-                    Composer(model: model, palette: palette, fonts: fonts)
+                    // In the chat's column on an iPad, lined up with the messages above it.
+                    Composer(model: model, palette: palette, fonts: fonts).readableWidth(ThreadView.columnWidth)
                 }
                 .background(BrandBackdrop(palette: palette).ignoresSafeArea())
                 .navigationBarHidden(true)
@@ -343,7 +344,8 @@
                         if c.hasOlder || c.loadingOlder || c.olderError != nil {
                             olderRow(c).onAppear { Task { @MainActor in await c.loadOlder() } }
                         }
-                        if c.startedNew || entries.isEmpty {
+                        // Until the first message: once the chat has messages they take its place, as in the other SDKs.
+                        if entries.isEmpty {
                             Greeting(settings: context.settings ?? c.settings, palette: palette, fonts: fonts)
                         }
                         ForEach(Array(entries.enumerated()), id: \.element.stableKey) { i, entry in
@@ -606,7 +608,9 @@
                 }
                 if let content = entry.content, !content.isQuickReplies {
                     RichContentView(content: content, entry: entry, busy: busy, palette: palette, fonts: fonts, onChoose: onChoose, onSubmit: onSubmit, onConfirm: onConfirm)
-                        .frame(maxWidth: 320, alignment: .leading)
+                        // A row of cards scrolls across the chat's whole column (on an iPad, 320 showed
+                        // one card and a sliver); the other kinds keep a card's width.
+                        .frame(maxWidth: Self.isCarousel(content) ? .infinity : 320, alignment: .leading)
                 }
                 if !entry.sources.isEmpty {
                     SourcesView(sources: entry.sources, palette: palette, fonts: fonts)
@@ -629,6 +633,11 @@
             }
             .frame(maxWidth: .infinity, alignment: mine ? .trailing : .leading)
             .padding(.top, firstInGroup ? 6 : 2)
+        }
+
+        private static func isCarousel(_ content: MessageContent) -> Bool {
+            if case .carousel = content { return true }
+            return false
         }
 
         private func bubble(mine: Bool, style: Agent44ChatStyle) -> some View {
@@ -858,7 +867,6 @@
         let palette: Palette
         let fonts: Fonts
         @State private var picking: AttachmentSource?
-        @State private var choosingSource = false
         @FocusState private var focused: Bool
 
         var body: some View {
@@ -889,45 +897,55 @@
                         .padding(.horizontal, 4)
                     }
                 }
-                HStack(alignment: .bottom, spacing: 8) {
-                    Button {
-                        choosingSource = true
-                    } label: {
-                        Image(systemName: "paperclip").font(.system(size: 18, weight: .medium)).foregroundColor(palette.muted).frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .accessibilityLabel(context.strings.attach)
-                    .confirmationDialog(context.strings.attach, isPresented: $choosingSource) {
-                        Button(context.strings.attachPhoto) { picking = .photo }
-                        Button(context.strings.attachFile) { picking = .file }
-                    }
+                // As in the Flutter SDK: the field across the whole box, then a file and a photo
+                // button and Send under it, so the placeholder has the full width.
+                VStack(alignment: .leading, spacing: 2) {
                     field
-                    Button(action: model.send) {
-                        // The label and an icon, as in the Flutter SDK.
-                        HStack(spacing: 8) {
-                            Text(context.strings.send).lineLimit(1)
-                            Image(systemName: "paperplane.fill").font(.system(size: 14, weight: .semibold)).accessibilityHidden(true)
+                    HStack(spacing: 0) {
+                        Button {
+                            picking = .file
+                        } label: {
+                            Image(systemName: "paperclip").font(.system(size: 18, weight: .medium)).foregroundColor(palette.muted).frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
                         }
-                        .font(fonts.font(14, .semibold, relativeTo: .headline))
-                        .foregroundColor(palette.onStrong)
-                        .padding(.horizontal, 16)
-                        .frame(minHeight: 44)
-                        .background(Capsule().fill(palette.strong))
-                        // Lights up as there's something to send; presses to 0.94 and springs back (M11).
-                        .opacity(model.canSend ? 1 : 0.4)
-                        .animation(Motion.enter(Agent44Motion.micro), value: model.canSend)
-                        .fixedSize()
+                        .accessibilityLabel(context.strings.attach)
+                        Button {
+                            picking = .photo
+                        } label: {
+                            Image(systemName: "photo").font(.system(size: 17, weight: .medium)).foregroundColor(palette.muted).frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .accessibilityLabel(context.strings.attachPhotoTooltip)
+                        Spacer(minLength: 8)
+                        Button(action: model.send) {
+                            // The label and an icon, as in the Flutter SDK.
+                            HStack(spacing: 8) {
+                                Text(context.strings.send).lineLimit(1)
+                                Image(systemName: "paperplane.fill").font(.system(size: 14, weight: .semibold)).accessibilityHidden(true)
+                            }
+                            .font(fonts.font(14, .semibold, relativeTo: .headline))
+                            .foregroundColor(palette.onStrong)
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 44)
+                            .background(Capsule().fill(palette.strong))
+                            // Lights up as there's something to send; presses to 0.94 and springs back (M11).
+                            .opacity(model.canSend ? 1 : 0.4)
+                            .animation(Motion.enter(Agent44Motion.micro), value: model.canSend)
+                            .fixedSize()
+                        }
+                        .buttonStyle(PressScaleStyle())
+                        .disabled(!model.canSend)
+                        .accessibilityLabel(Text(context.strings.send))
                     }
-                    .buttonStyle(PressScaleStyle())
-                    .disabled(!model.canSend)
-                    .accessibilityLabel(Text(context.strings.send))
                 }
+                .padding(.horizontal, 4)
+                .padding(.vertical, 4)
+                .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(palette.card))
+                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(palette.border, lineWidth: 1))
             }
             .padding(.horizontal, 12)
             .padding(.top, 8)
             .padding(.bottom, 8)
-            .background(palette.card.ignoresSafeArea(edges: .bottom))
-            .overlay(alignment: .top) { Rectangle().fill(palette.border).frame(height: 1) }
             .sheet(item: $picking) { source in
                 AttachmentPicker(source: source) { picked in
                     picking = nil
@@ -952,9 +970,9 @@
             .font(fonts.body)
             .foregroundColor(palette.text)
             .focused($focused)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .background(RoundedRectangle(cornerRadius: 20).fill(palette.page))
+            .padding(.horizontal, 12)
+            .padding(.top, 10)
+            .padding(.bottom, 4)
             .submitLabel(.send)
             .onSubmit { model.send() }
             .accessibilityLabel(context.strings.composerHint)
