@@ -1,4 +1,8 @@
-## Unreleased
+## 1.0.0
+
+### Release
+
+- The first stable release, together with the Flutter, React Native, Android and iOS SDKs at the same version. From 1.0 the public API follows semantic versioning: minor and patch releases never break your code.
 
 ### Fixed
 

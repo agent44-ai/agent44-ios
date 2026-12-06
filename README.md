@@ -29,7 +29,7 @@ Add the **Agent44** product to your app target. (**Agent44Core** is every API wi
 Or in a `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/agent44-ai/agent44-ios", from: "0.8.0"),
+.package(url: "https://github.com/agent44-ai/agent44-ios", from: "1.0.0"),
 // …
 .product(name: "Agent44", package: "agent44-ios"),
 ```
@@ -37,8 +37,8 @@ Or in a `Package.swift`:
 **CocoaPods** (from this repository: the pods aren't on CocoaPods trunk, which is read-only):
 
 ```ruby
-pod 'Agent44Core', :git => 'https://github.com/agent44-ai/agent44-ios.git', :tag => 'v0.8.0'
-pod 'Agent44', :git => 'https://github.com/agent44-ai/agent44-ios.git', :tag => 'v0.8.0'
+pod 'Agent44Core', :git => 'https://github.com/agent44-ai/agent44-ios.git', :tag => 'v1.0.0'
+pod 'Agent44', :git => 'https://github.com/agent44-ai/agent44-ios.git', :tag => 'v1.0.0'
 ```
 
 So users can attach photos, the SDK uses the system photo picker, which needs no permission. If your app reads the photo library elsewhere, keep your own `NSPhotoLibraryUsageDescription` in `Info.plist`; the SDK doesn't need one.
@@ -478,7 +478,7 @@ Agent44.configure(publicKey: "…", onError: { error, context in
 Set `Agent44Motion.animate = false` (from `Agent44Core`) in your test setup: the typing dots, Ana's eyes and loading placeholders stand still and screens appear without moving, as with Reduce Motion.
 
 **Xcode can't find a version of the package**
-Use `https://github.com/agent44-ai/agent44-ios` with the rule "Up to Next Major Version" from `0.8.0`. Releases are tagged `vX.Y.Z` in that repository.
+Use `https://github.com/agent44-ai/agent44-ios` with the rule "Up to Next Major Version" from `1.0.0`. Releases are tagged `vX.Y.Z` in that repository.
 
 **The chat shows a setup screen instead of your workspace**
 The key is missing or mistyped. It must be the public SDK key from **Settings › Apps**, starting with `a44_pub_`. The screen says what's wrong with it.
@@ -506,7 +506,7 @@ for await event in client.help.ask("How do refunds work?") { … }
 
 ## Not yet in this version
 
-Compared with the Flutter SDK 0.8.0, this version doesn't have these yet:
+Compared with the Flutter SDK 1.0.0, this version doesn't have these yet:
 
 - **Videos inside help content.** A YouTube, Vimeo or Loom embed shows its thumbnail and opens the video in the browser instead of playing in the article.
 - **Article page storage.** Help articles open in a web view with non-persistent storage, so anything the page stores (its own preferences, say) resets each time an article opens.
