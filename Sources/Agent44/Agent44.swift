@@ -13,7 +13,16 @@
         /// Conversations with replies the user hasn't read.
         @Published public internal(set) var unreadCount = 0
         /// The messenger's settings (name, brand colour, launcher position), once loaded.
-        @Published public internal(set) var settings: MessengerSettings?
+        @Published public internal(set) var settings: MessengerSettings? {
+            didSet {
+                if let color = settings?.brandColor, !color.isEmpty { UserDefaults.standard.set(color, forKey: Self.brandColorKey) }
+            }
+        }
+
+        /// The brand colour to draw with: the loaded settings', else the one from the last launch,
+        /// so the launcher doesn't flash the default blue while the settings load.
+        var brandColor: String? { settings?.brandColor ?? UserDefaults.standard.string(forKey: Self.brandColorKey) }
+        private static let brandColorKey = "agent44.lastBrandColor"
         /// Whether the SDK is on.
         @Published public internal(set) var isConfigured = false
         /// What's wrong with the public SDK key given to `configure`, or nil. The SDK's

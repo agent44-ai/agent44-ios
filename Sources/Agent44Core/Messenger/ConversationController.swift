@@ -33,7 +33,9 @@ public struct ChatEntry: Sendable, Equatable, Identifiable {
     public var isAgent: Bool { author == .agent }
     /// Written by the AI agent: drawn with its face and the AI label. A workflow's messages
     /// speak as the workspace.
-    public var isAiAgent: Bool { author == .agent && senderKind != .workflow }
+    /// Written by the AI agent. The app's own messages (`showMessage`, the welcome messages) are
+    /// never labelled "AI": they speak for the team, as in the other SDKs.
+    public var isAiAgent: Bool { author == .agent && senderKind != .workflow && origin != .local }
     /// From the messenger's starter, drawn before the conversation exists.
     public var isStarter: Bool { id.hasPrefix(Self.starterPrefix) }
 

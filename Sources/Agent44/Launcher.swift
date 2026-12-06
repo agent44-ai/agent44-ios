@@ -22,7 +22,7 @@
 
         public var body: some View {
             if state.isConfigured {
-                let brand = (Agent44.currentContext?.theme ?? Agent44Theme()).brand(workspace: state.settings?.brandColor)
+                let brand = (Agent44.currentContext?.theme ?? Agent44Theme()).brand(workspace: state.brandColor)
                 Button {
                     if let action { action() } else { Agent44.openChat() }
                 } label: {
@@ -129,7 +129,7 @@
 
         private func update(unread: Int, settings: MessengerSettings?, on: Bool) {
             isHidden = !on
-            let brand = (Agent44.currentContext?.theme ?? Agent44Theme()).brand(workspace: settings?.brandColor)
+            let brand = (Agent44.currentContext?.theme ?? Agent44Theme()).brand(workspace: settings?.brandColor ?? Agent44State.shared.brandColor)
             backgroundColor = brand.uiColor
             tintColor = onColor(for: brand).uiColor
             let appearing = badge.isHidden && unread > 0

@@ -4,6 +4,14 @@ import XCTest
 @testable import Agent44Core
 
 final class ModelTests: XCTestCase {
+    /// The app's welcome and `showMessage` messages speak for the team: never labelled "AI".
+    func testTheAppsOwnMessagesAreNotFromTheAIAgent() {
+        let welcome = LocalMessage(id: "welcome_0", content: .text("Welcome! How can we help?"), createdAt: Date())
+        let entry = ChatEntry.from(welcome, name: "Acme", avatarUrl: nil)
+        XCTAssertEqual(entry.author, .agent)
+        XCTAssertFalse(entry.isAiAgent)
+    }
+
     func testDocFixtureKeepsEveryNode() throws {
         let doc = Doc.from(JSONCoding.decode(try fixture("every_node")))
         let types = doc.content.map(\.type)

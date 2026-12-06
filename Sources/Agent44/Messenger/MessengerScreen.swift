@@ -346,8 +346,11 @@
 
         /// The phone's top: the logo and close, the greeting, the button.
         @ViewBuilder private var phoneTop: some View {
-            HStack {
+            HStack(spacing: 12) {
                 LogoTile(palette: palette, settings: home.settings, size: 40)
+                // The name beside the logo, as in the Flutter SDK and on the web.
+                Text(home.settings.name.trimmingCharacters(in: .whitespaces))
+                    .font(fonts.font(17, .semibold, relativeTo: .headline)).foregroundColor(palette.text).lineLimit(1)
                 Spacer()
                 if showsClose { CloseButton() }
             }
