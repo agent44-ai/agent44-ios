@@ -12,7 +12,7 @@ Merge pull requests to `main`. When users will notice a change, add a line under
 
 ## Cutting a release
 
-1. Open a PR that bumps the version in `agent44SDKVersion` in `Sources/Agent44Core/Core/Log.swift`, `s.version` in `Agent44.podspec` and `Agent44Core.podspec` (all four SDKs share one version number), and moves `## Unreleased` in `CHANGELOG.md` to `## X.Y.Z`.
+1. Open a PR that bumps the version in `agent44SDKVersion` in `Sources/Agent44Core/Core/Log.swift`, `s.version` in `Agent44.podspec` and `Agent44Core.podspec` (each SDK has its own version number: it doesn't have to match the other SDKs'), and moves `## Unreleased` in `CHANGELOG.md` to `## X.Y.Z`.
 2. Merge it.
 3. Tag the merge commit on `main` and push the tag:
 
