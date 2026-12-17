@@ -324,6 +324,23 @@ The screens open links only when they're `https://`, `http://`, `mailto:` or `te
 
 ---
 
+### Actions Ana asks the user to confirm
+
+When a workspace lets Ana, the AI agent, take an action for a signed-in user (an AI data lookup marked "Changes something", such as cancelling a subscription), she never runs it by herself. She sends a confirm card in the chat, and the action runs only when the user taps Confirm. Typing "yes" never counts. The SDK's chat draws these cards for you and says it can, so there's nothing to do. Ana only offers actions to users proven by identity verification.
+
+If you draw your own chat, declare the capability and answer the card yourself:
+
+```swift
+Agent44.client?.conversations.capabilities.insert("confirm_card")
+let card = try await Agent44.client?.conversations.confirm(conversationId, messageId: messageId, confirm: true)
+```
+
+A 409 means the card was already answered, expired, or a teammate took over; `ConversationsAPI.confirmRefusal(error)` gives you the card as it now stands.
+
+### Start a chat from an in-app message
+
+An in-app message's button (a modal, a banner or What's New) can be set to **Start a chat** in Engagement. Tapping it opens the chat on a new conversation, where Ana answers first while she's on for chat. The SDK handles it; there's nothing to set up.
+
 ## Update prompts and What's New
 
 No extra code needed. Create these in agent44 under **Engagement**, and the SDK shows them when the app opens:
