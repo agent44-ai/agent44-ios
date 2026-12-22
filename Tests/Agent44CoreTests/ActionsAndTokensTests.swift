@@ -90,6 +90,35 @@ final class SignInTokenTests: XCTestCase {
         XCTAssertEqual(stored, "fresh")
     }
 
+    func testTheLaunchPingRecoversFromAnExpiredStoredToken() async throws {
+        // The server reads identify's body before the header, so a stale token left in the body
+        // would refuse the retry too.
+        let signedIn = Locked(false)
+        let transport = FakeTransport { r, _ in
+            guard path(r) == "POST /v1/identify" else { return HTTPResponse(statusCode: 204) }
+            if !signedIn.get() {
+                signedIn.set(true)
+                return HTTPResponse(statusCode: 204)
+            }
+            var token = r.value(forHTTPHeaderField: "X-A44-User-Token")
+            if case .string(let inBody)? = JSONCoding.decode(r.httpBody ?? Data())?.object?["user_token"] { token = inBody }
+            return token == "fresh" ? HTTPResponse(statusCode: 204) : expired()
+        }
+        let client = try await makeClient(transport)
+        try await client.identify(Agent44User(userId: "u1", token: "old"))
+        let asked = Locked(0)
+        client.onTokenExpired = {
+            asked.set(asked.get() + 1)
+            return "fresh"
+        }
+        try await client.ping()
+        XCTAssertEqual(asked.get(), 1)
+        let pings = Array(transport.requests.indices.filter { path(transport.requests[$0]) == "POST /v1/identify" }.dropFirst())
+        XCTAssertEqual(pings.count, 2)
+        for i in pings { XCTAssertNil(transport.body(i)["user_token"], "the stored token travels in the header only") }
+        XCTAssertEqual(transport.requests[pings.last!].value(forHTTPHeaderField: "X-A44-User-Token"), "fresh")
+    }
+
     func testConcurrentRefusalsShareOneRefreshAndASecondRefusalIsFinal() async throws {
         let transport = FakeTransport { r, _ in path(r) == "GET /v1/conversations" ? expired() : HTTPResponse(statusCode: 204) }
         let client = try await makeClient(transport)

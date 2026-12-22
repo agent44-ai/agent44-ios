@@ -292,7 +292,10 @@ public final class Agent44Client {
         var payload: JSONObject = ["anonymous_id": .string(await identity.anonymousId)]
         if let userId { payload["external_user_id"] = .string(userId) }
         if let userHash { payload["user_hash"] = .string(userHash) }
-        if userId != nil, let userToken { payload["user_token"] = .string(userToken) }
+        // Only for a sign-in not kept yet: the stored token goes in the X-A44-User-Token header,
+        // which a retry after an expired token rebuilds with the fresh one. In the body (encoded
+        // once, and read first by the server) it would stay the expired one.
+        if user != nil, userId != nil, let userToken { payload["user_token"] = .string(userToken) }
         payload.merge(profile) { _, new in new }
         var attrs: JSONObject = includeDevice ? device.attributes() : [:]
         attrs.merge(attributes) { _, new in new }

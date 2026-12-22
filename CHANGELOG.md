@@ -1,3 +1,9 @@
+## Unreleased
+
+### Fixed
+
+- After a signed-in user's sign-in token expired, the launch ping (`/v1/identify`) failed even when `onTokenExpired` returned a fresh token: the retry sent the old token in the request body, which agent44 reads before the `X-A44-User-Token` header, so it was refused again with a 401 "This user couldn't be verified". The stored token now travels only in the header, which the retry rebuilds.
+
 ## 1.0.0
 
 ### Release
