@@ -289,6 +289,8 @@ An unknown id, or a workflow that's turned off, throws an `Agent44Error` with `s
 
 Messages a workflow sends are drawn with an initials tile, never the AI agent's eyes or its AI label (`Message.senderKind` is `.workflow`); the AI agent's own messages are `.aiAgent`.
 
+A workflow's Email question (a field whose `format` is `email`, `FieldContent.isEmail`) opens the email keyboard with autofill. The address is saved on the user's profile, and agent44 emails it a link to confirm it.
+
 ### Show your team useful details about the user
 
 ```swift
@@ -441,7 +443,7 @@ The SDK doesn't read an advertising id, location, contacts or the camera, sends 
 
 **Only when your app provides it:** your user id, signature and sign-in token, the profile you pass to `identify`, attributes, segments, timeline events, and the push token.
 
-**What the user types or attaches:** chat messages, answers to pickers and fields, replies to in-app chat messages, attachments they choose (photos re-encoded as JPEG unless PNG or GIF, and PDFs, text files and images from Files, up to 10 MB each), ratings and their comments, help center searches and Ask AI questions.
+**What the user types or attaches:** chat messages, answers to pickers and fields, replies to in-app chat messages, attachments they choose (photos re-encoded as JPEG unless PNG or GIF, and PDFs, text files and images from Files, up to 10 MB each), ratings and their comments, help center searches and Ask AI questions, and an email address if they leave one on the chat's "Get the reply by email" card. That card shows at the end of a conversation waiting on your team when agent44 has no address for the user (`Conversation.askEmail`; turn it off in agent44's Settings › Inbox › Email for chat visitors), and agent44 emails the address a link to confirm it.
 
 **Stored on the device:** the anonymous id; the user id, signature and sign-in token (Keychain) until `logout()`; the last app version; the push token and who it was registered for; the ids of in-app messages already seen or tapped; and messages not yet sent (their text and the ids of files already uploaded), until they're sent or deleted.
 
@@ -453,7 +455,7 @@ The SDK doesn't read an advertising id, location, contacts or the camera, sends 
 |---|---|---|
 | Identifiers | Device ID | The anonymous id and the push token |
 | Identifiers | User ID | Your user id, if you call `identify` |
-| Contact Info | Name, Email Address, Phone Number | What you pass to `identify`, or a field asks for |
+| Contact Info | Name, Email Address, Phone Number | What you pass to `identify`, an email left on the chat's email card, or a field asks for |
 | User Content | Customer Support | Chat messages and ratings |
 | User Content | Photos or Videos, Other User Content | Attachments |
 | Search History | Search History | Help center searches and Ask AI questions |

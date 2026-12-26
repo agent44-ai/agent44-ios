@@ -585,6 +585,44 @@ public final class ConversationController {
         if self.id == id, checking == nil { schedulePoll(policy.interval) }
     }
 
+    /// Addresses saved from the email card, and the cards the user closed, by conversation,
+    /// for as long as the app runs.
+    private static var savedEmails: [String: SavedEmail] = [:]
+    private static var dismissedEmailCards: Set<String> = []
+
+    /// The address saved from this conversation's "Get the reply by email" card, if any. It
+    /// stays after the next read stops asking, so the line saying where replies go stays too.
+    public var savedEmail: SavedEmail? { id.flatMap { Self.savedEmails[$0] } }
+
+    /// Whether to draw the "Get the reply by email" card (`Conversation.askEmail`), or the
+    /// line that replaces it once saved.
+    public var showsEmailCard: Bool {
+        guard let id, let conversation, !conversation.isClosed else { return false }
+        return Self.savedEmails[id] != nil || (conversation.askEmail && !Self.dismissedEmailCards.contains(id))
+    }
+
+    /// Saves the address from the email card. Throws as `ConversationsAPI.saveEmail` does.
+    @discardableResult
+    public func saveEmail(_ email: String) async throws -> SavedEmail? {
+        guard let id else { return nil }
+        let saved = try await client.conversations.saveEmail(id, email: email)
+        Self.savedEmails[id] = saved
+        changed()
+        return saved
+    }
+
+    /// "No thanks" on the email card: it stays away in this conversation while the app runs.
+    public func dismissEmailCard() {
+        guard let id else { return }
+        Self.dismissedEmailCards.insert(id)
+        changed()
+    }
+
+    /// A quick check before sending: agent44 checks the address properly and answers 422 otherwise.
+    public nonisolated static func looksLikeEmail(_ value: String) -> Bool {
+        value.count <= 254 && value.range(of: #"^[^\s@]+@[^\s@]+\.[^\s@]+$"#, options: .regularExpression) != nil
+    }
+
     /// Rates the closed conversation.
     public func rate(_ rating: Int, comment: String?) async throws {
         guard let id else { return }

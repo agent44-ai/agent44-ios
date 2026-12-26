@@ -170,12 +170,13 @@ public struct PickerChoice: Sendable, Equatable {
 }
 
 public struct FieldContent: Sendable, Equatable {
-    public init(id: String, text: String, explain: String = "", value: String? = nil, required: Bool = false) {
+    public init(id: String, text: String, explain: String = "", value: String? = nil, required: Bool = false, format: String? = nil) {
         self.id = id
         self.text = text
         self.explain = explain
         self.value = value
         self.required = required
+        self.format = format == "email" ? "email" : nil
     }
 
     /// Your id for the question, reported back in `FieldSubmitted`.
@@ -186,16 +187,23 @@ public struct FieldContent: Sendable, Equatable {
     /// The answer already given, if any.
     public var value: String?
     public var required: Bool
+    /// `email` for a workflow's Email question (draw it with an email keyboard), else nil.
+    public var format: String?
+
+    public var isEmail: Bool { format == "email" }
 
     func toJSON() -> JSONValue {
         var o: JSONObject = ["type": "field", "id": .string(id), "text": .string(text), "explain": .string(explain), "required": .bool(required)]
         if let value { o["value"] = .string(value) }
+        if let format { o["format"] = .string(format) }
         return .object(o)
     }
 
     static func from(_ json: JSONObject) -> FieldContent? {
         guard let id = str(json["id"]) else { return nil }
-        return FieldContent(id: id, text: strOr(json["text"], ""), explain: strOr(json["explain"], ""), value: str(json["value"]), required: boolean(json["required"]))
+        return FieldContent(
+            id: id, text: strOr(json["text"], ""), explain: strOr(json["explain"], ""), value: str(json["value"]), required: boolean(json["required"]),
+            format: str(json["format"]))
     }
 }
 

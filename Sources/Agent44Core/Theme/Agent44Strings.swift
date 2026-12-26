@@ -32,6 +32,23 @@ public struct Agent44Strings: Sendable, Equatable {
     public var rateCommentHint = "Anything to add? (optional)"
     public var rateSubmit = "Send rating"
     public var rateThanks = "Thanks for your rating"
+    /// The card asking a user with no email address for one, so the team's reply reaches
+    /// them after they've left (`Conversation.askEmail`).
+    public var emailCaptureTitle = "Get the reply by email"
+    public var emailCaptureBody = "We'll answer here, and email you too in case you've left."
+    /// The email field's label, for VoiceOver.
+    public var emailCaptureLabel = "Your email"
+    /// The email field's placeholder, here and on a workflow's Email question.
+    public var emailCaptureHint = "you@example.com"
+    public var emailCaptureSave = "Save"
+    /// The card's close button, for VoiceOver.
+    public var emailCaptureDismiss = "No thanks"
+    /// Shown under an email field when the address isn't one.
+    public var emailCaptureInvalid = "That doesn't look like an email address."
+    /// Shown once saved; `{email}` is the address.
+    public var emailCaptureSaved = "We'll email replies to {email}. Check your inbox to confirm it's yours."
+    /// Shown once saved when the address is already confirmed; `{email}` is the address.
+    public var emailCaptureSavedConfirmed = "We'll email replies to {email} too."
     public var sources = "Sources"
     public var helpTitle = "Help"
     public var searchHelp = "Search for help"
@@ -188,6 +205,9 @@ public struct Agent44Strings: Sendable, Equatable {
         incomingMessage.replacingOccurrences(of: "{name}", with: name).replacingOccurrences(of: "{message}", with: message)
     }
     public func removeAttachmentLabel(_ name: String) -> String { removeAttachment.replacingOccurrences(of: "{name}", with: name) }
+    public func emailCaptureSavedLabel(_ email: String, confirmed: Bool) -> String {
+        (confirmed ? emailCaptureSavedConfirmed : emailCaptureSaved).replacingOccurrences(of: "{email}", with: email)
+    }
     public func typingLabel(_ name: String) -> String { typing.replacingOccurrences(of: "{name}", with: name) }
     public func minutesAgoLabel(_ minutes: Int) -> String { minutesAgo.replacingOccurrences(of: "{n}", with: "\(minutes)") }
     public func hoursAgoLabel(_ hours: Int) -> String { hoursAgo.replacingOccurrences(of: "{n}", with: "\(hours)") }

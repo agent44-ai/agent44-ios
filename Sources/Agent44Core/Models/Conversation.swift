@@ -47,6 +47,10 @@ public struct Conversation: Sendable, Equatable, Identifiable {
     public let ratingRequested: Bool
     /// Who is writing a reply right now, as of the last time the conversation was loaded.
     public let typing: ConversationTyping?
+    /// agent44 asks for the user's email address here, so the team's reply reaches them after
+    /// they've left: no address on file, open, waiting on the team, and the workspace asks.
+    /// Save one with `ConversationsAPI.saveEmail`.
+    public let askEmail: Bool
 
     public var isClosed: Bool { status == .closed }
 
@@ -65,9 +69,23 @@ public struct Conversation: Sendable, Equatable, Identifiable {
             unread: boolean(json["unread"]),
             rating: integer(json["rating"]),
             ratingRequested: boolean(json["rating_requested"]),
-            typing: ConversationTyping.from(json["typing"])
+            typing: ConversationTyping.from(json["typing"]),
+            askEmail: boolean(json["ask_email"])
         )
     }
+}
+
+/// An address saved with `ConversationsAPI.saveEmail`.
+public struct SavedEmail: Sendable, Equatable {
+    public init(email: String, confirmed: Bool) {
+        self.email = email
+        self.confirmed = confirmed
+    }
+
+    /// Where the team's replies go: the address sent, or one the contact already had confirmed.
+    public let email: String
+    /// The user has already clicked the link agent44 emails to confirm it.
+    public let confirmed: Bool
 }
 
 /// Who a message from `.agent` is: the AI agent, or the workspace speaking through a
