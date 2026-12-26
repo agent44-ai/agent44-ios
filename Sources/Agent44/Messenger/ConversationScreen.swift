@@ -388,6 +388,9 @@
                         if let answerError = c.answerError {
                             Text(answerError).font(fonts.footnote).foregroundColor(Palette.danger).padding(.horizontal, 16).padding(.top, 6)
                         }
+                        if c.showsEmailCard, let id = c.conversation?.id {
+                            EmailCard(controller: c, palette: palette, fonts: fonts).id("email-\(id)")
+                        }
                         if c.isClosed {
                             ClosedFooter(controller: c, palette: palette, fonts: fonts)
                         }
@@ -786,6 +789,92 @@
                 }
             }
             .padding(.top, 2)
+        }
+    }
+
+    /// "Get the reply by email" (`Conversation.askEmail`): while the conversation waits on the
+    /// team and the user left no address, a card asks for one. Saved, it says where replies go
+    /// and that a confirmation email is on its way; closed, it stays away in this conversation
+    /// while the app runs.
+    struct EmailCard: View {
+        @EnvironmentObject var context: SDKContext
+        let controller: ConversationController
+        let palette: Palette
+        let fonts: Fonts
+        @State private var email = ""
+        @State private var saving = false
+        @State private var error: String?
+
+        var body: some View {
+            if let saved = controller.savedEmail {
+                SystemNote(
+                    text: context.strings.emailCaptureSavedLabel(saved.email, confirmed: saved.confirmed), systemImage: "envelope", palette: palette,
+                    fonts: fonts)
+            } else {
+                Card(palette: palette, padding: 16) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(alignment: .top) {
+                            Text(context.strings.emailCaptureTitle).font(fonts.headline).foregroundColor(palette.text)
+                                .accessibilityAddTraits(.isHeader)
+                            Spacer(minLength: 8)
+                            Button {
+                                controller.dismissEmailCard()
+                            } label: {
+                                Image(systemName: "xmark").font(fonts.font(13, .semibold, relativeTo: .footnote)).foregroundColor(palette.muted)
+                                    .frame(width: 44, height: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .padding(.top, -12)
+                            .padding(.trailing, -12)
+                            .accessibilityLabel(context.strings.emailCaptureDismiss)
+                        }
+                        Text(context.strings.emailCaptureBody).font(fonts.footnote).foregroundColor(palette.muted)
+                        HStack(spacing: 8) {
+                            TextField(context.strings.emailCaptureHint, text: $email)
+                                .font(fonts.callout)
+                                .keyboardType(.emailAddress)
+                                .textContentType(.emailAddress)
+                                .textInputAutocapitalization(.never)
+                                .disableAutocorrection(true)
+                                .submitLabel(.done)
+                                .onSubmit(save)
+                                .disabled(saving)
+                                .accessibilityLabel(context.strings.emailCaptureLabel)
+                                .padding(10)
+                                .frame(minHeight: 44)
+                                .background(RoundedRectangle(cornerRadius: 10).fill(palette.page))
+                            Button(action: save) {
+                                if saving { ProgressView() } else { Text(context.strings.emailCaptureSave) }
+                            }
+                            .buttonStyle(StrongButtonStyle(palette: palette, fonts: fonts))
+                            .fixedSize()
+                            .disabled(saving)
+                        }
+                        if let error {
+                            Text(error).font(fonts.footnote).foregroundColor(Palette.danger)
+                        }
+                    }
+                }
+                .padding(.vertical, 12)
+            }
+        }
+
+        private func save() {
+            let address = email.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard ConversationController.looksLikeEmail(address) else {
+                error = context.strings.emailCaptureInvalid
+                return
+            }
+            saving = true
+            error = nil
+            Task { @MainActor in
+                do {
+                    try await controller.saveEmail(address)
+                } catch {
+                    self.error = context.describe(error)
+                }
+                saving = false
+            }
         }
     }
 

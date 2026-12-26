@@ -184,6 +184,7 @@
         let fonts: Fonts
         let submit: (String) -> Void
         @State private var text = ""
+        @State private var invalid = false
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
@@ -196,10 +197,12 @@
                     }
                 } else {
                     HStack(spacing: 8) {
-                        TextField(field.explain, text: $text)
+                        TextField(field.explain.isEmpty && field.isEmail ? context.strings.emailCaptureHint : field.explain, text: $text)
                             .font(fonts.body)
                             .textInputAutocapitalization(.never)
                             .disableAutocorrection(true)
+                            .keyboardType(field.isEmail ? .emailAddress : .default)
+                            .textContentType(field.isEmail ? .emailAddress : nil)
                             .padding(10)
                             .background(RoundedRectangle(cornerRadius: 10).fill(palette.page))
                             .onSubmit(send)
@@ -209,6 +212,9 @@
                         .foregroundColor(palette.strong)
                         .disabled(busy || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         .accessibilityLabel(context.strings.submit)
+                    }
+                    if invalid {
+                        Text(context.strings.emailCaptureInvalid).font(fonts.footnote).foregroundColor(Palette.danger)
                     }
                 }
             }
@@ -220,7 +226,8 @@
         private func send() {
             let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !value.isEmpty, !busy else { return }
-            submit(value)
+            invalid = field.isEmail && !ConversationController.looksLikeEmail(value)
+            if !invalid { submit(value) }
         }
     }
 

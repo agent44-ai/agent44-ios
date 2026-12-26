@@ -152,6 +152,16 @@ public struct ConversationsAPI: Sendable {
         try await http.postJSON("/v1/conversations/\(Self.encode(conversationId))/rating", body: .object(payload))
     }
 
+    /// Saves the user's email address on this conversation's contact, so the team's replies
+    /// reach them by email (`Conversation.askEmail`). agent44 emails the address a link to
+    /// confirm it. Returns the address kept: a contact with a confirmed one keeps it. Throws
+    /// `Agent44Error` with 422 for an address that isn't one and 409 before anyone has written.
+    public func saveEmail(_ conversationId: String, email: String) async throws -> SavedEmail {
+        let sent = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        let json = try await http.postJSON("/v1/conversations/\(Self.encode(conversationId))/email", body: .object(["email": .string(sent)]))
+        return SavedEmail(email: str(json?["email"]) ?? sent, confirmed: boolean(json?["confirmed"]))
+    }
+
     /// Uploads a file to attach to the next message. Throws `Agent44Error` with 415 for a
     /// type outside `allowedTypes`, 413 for a file over 10 MB (checked before uploading).
     public func upload(data: Data, filename: String, contentType: String) async throws -> UploadedAttachment {

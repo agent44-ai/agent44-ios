@@ -1,3 +1,10 @@
+## Unreleased
+
+### Added
+
+- **Get the reply by email.** When a conversation waits on your team and agent44 has no email address for the user, the chat shows a card asking for one, so the team's reply reaches them after they've left (`Conversation.askEmail`, set by agent44; turned off in Settings › Inbox › Email for chat visitors). The address is saved with the new `ConversationsAPI.saveEmail` (`ConversationController.saveEmail`, `showsEmailCard`, `dismissEmailCard`), and agent44 emails it a link to confirm it. "No thanks" hides the card in that conversation until the app restarts. New strings: `emailCaptureTitle`, `emailCaptureBody`, `emailCaptureLabel`, `emailCaptureHint`, `emailCaptureSave`, `emailCaptureDismiss`, `emailCaptureInvalid`, `emailCaptureSaved`, `emailCaptureSavedConfirmed`.
+- **Workflow Email questions.** A field with `format: "email"` (`FieldContent.format`, `isEmail`) opens the email keyboard with autofill, checks the address before sending it, and shows `emailCaptureHint` when it has no placeholder of its own.
+
 ## 1.0.1
 
 ### Fixed
